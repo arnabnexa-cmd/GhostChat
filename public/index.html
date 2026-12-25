@@ -1,13 +1,77 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>GhostChat</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#09090f">
+  <meta name="description" content="Temporary, privacy-focused conversations.">
+  <title>GhostChat — Private temporary chat</title>
+  <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-  <h1>GhostChat</h1>
-  <p>Anonymous conversations. Respectful connections.</p>
-  <p>Coming soon...</p>
-</body>
-</html>
+  <main class="shell">
+    <header><div class="mark">G</div><div><h1>GhostChat</h1><p class="tag">PRIVATE · TEMPORARY · ANONYMOUS</p></div></header>
+    <section id="home" class="panel">
+      <p class="eyebrow">NO ACCOUNT. NO PROFILE.</p>
+      <h2>Your conversation.<br><span>Your choice.</span></h2>
+      <p class="muted">Create a private invitation or scan one shared with you.</p>
+      <button id="generate" class="primary">Generate QR</button>
+      <button id="scan" class="secondary">Scan QR</button>
+      <p class="fine">Only join conversations you trust. Never share sensitive personal information.</p>
+    </section>
+
+    <section id="invite" class="panel hidden">
+      <p class="eyebrow">YOUR INVITATION</p><h2>Share this QR</h2>
+      <div id="qr" class="qr"></div>
+      <button id="copy" class="secondary">Copy invitation link</button>
+      <p id="host-status" class="muted">Waiting for a join request…</p>
+      <div id="approval" class="hidden">
+        <p>A person wants to join this conversation.</p>
+        <button id="accept" class="primary">Approve</button>
+        <button id="reject" class="secondary">Reject</button>
+      </div>
+    </section>
+
+    <section id="scanner" class="panel hidden">
+      <p class="eyebrow">JOIN A CONVERSATION</p><h2>Scan invitation QR</h2>
+      <div id="reader"></div>
+      <p class="muted">Camera scanning requires HTTPS. You can also paste an invitation link.</p>
+      <input id="invite-link" placeholder="Paste invitation link" autocomplete="off">
+      <button id="join-link" class="primary">Request to join</button>
+      <button id="cancel-scan" class="secondary">Back</button>
+    </section>
+
+    <section id="waiting" class="panel hidden">
+      <div class="spinner"></div><h2>Waiting for approval</h2>
+      <p class="muted">The conversation starts only if the host approves.</p>
+    </section>
+
+    <section id="chat" class="panel hidden">
+      <div class="chat-head"><div><p class="eyebrow">PRIVATE SESSION</p><h2>Conversation</h2></div><button id="leave" class="danger small">Leave</button></div>
+      <div id="messages" class="messages"></div>
+      <form id="send-form"><input id="message" maxlength="2000" placeholder="Write a message…" autocomplete="off"><button class="primary send">Send</button></form>
+      <label class="upload">Share a view-once photo<input id="photo" type="file" accept="image/jpeg,image/png,image/webp" hidden></label>
+      <p class="fine">Photos are removed from this chat after opening. Screenshots and external copies cannot be prevented.</p>
+    </section>
+
+    <section id="ended" class="panel hidden">
+      <h2>Conversation ended</h2><p class="muted">This session cannot be reopened. Start again to create a new invitation.</p>
+      <button id="restart" class="primary">Return home</button>
+    </section>
+
+    <section id="owner" class="panel hidden">
+      <p class="eyebrow">OWNER CONTROLS</p><h2>Security dashboard</h2>
+      <input id="owner-pin" type="password" placeholder="Owner PIN" autocomplete="off">
+      <button id="owner-login" class="secondary">Unlock dashboard</button>
+      <p id="owner-status" class="muted"></p>
+      <button id="shutdown" class="danger hidden">Emergency shutdown</button>
+      <button id="resume" class="secondary hidden">Resume service</button>
+      <div id="alerts" class="alerts"></div>
+    </section>
+    <footer><span>GhostChat prototype</span><button id="owner-link" class="text-button">Owner</button></footer>
+  </main>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="/app.js"></script>
+</body></html>
