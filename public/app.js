@@ -48,7 +48,7 @@ async function joinFromLink(value){
 }
 $("generate").onclick = () => {
   if (!socket.connected) {
-    alert("Connecting to server. Please wait and try again.");
+    alert("Connecting to server. Please try again.");
     return;
   }
 
@@ -63,32 +63,46 @@ $("generate").onclick = () => {
     role = "host";
 
     const link = invitationUrl();
+
+    $("invite-url").value = link;
     $("qr").innerHTML = "";
 
-    if (typeof QRCode === "undefined") {
-      alert("QR library is not loaded.");
-      return;
+    $("share-link").onclick = async () => {
+      try {
+        if (navigator.share) {
+          await navigator.share({
+            title: "GhostChat Invitation",
+            url: link
+          });
+        } else {
+          await navigator.clipboard.writeText(link);
+          alert("Invitation link copied!");
+        }
+      } catch (error) {
+        if (error.name !== "AbortError") {
+          alert("Copy the invitation link from the box.");
+        }
+      }
+    };
+
+    $("copy").onclick = () => {
+      $("invite-url").select();
+      navigator.clipboard.writeText(link);
+    };
+
+    if (typeof QRCode !== "undefined") {
+      try {
+        new QRCode($("qr"), {
+          text: link,
+          width: 240,
+          height: 240
+        });
+      } catch (error) {
+        console.error("QR error:", error);
+      }
     }
 
-    try {
-      new QRCode($("qr"), {
-        text: link,
-        width: 240,
-        height: 240,
-        correctLevel: QRCode.CorrectLevel.H
-      });
-
-      $("copy").onclick = () => {
-        navigator.clipboard.writeText(link)
-          .then(() => $("host-status").textContent = "Invitation link copied.")
-          .catch(() => $("host-status").textContent = "Copy failed.");
-      };
-
-      show("invite");
-    } catch (error) {
-      console.error(error);
-      alert("QR generation failed.");
-    }
+    show("invite");
   });
 };
 $("scan").onclick=startScanner;
