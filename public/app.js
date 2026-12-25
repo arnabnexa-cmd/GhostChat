@@ -46,14 +46,47 @@ async function joinFromLink(value){
     show("waiting");
   });
 }
-$("generate").onclick=()=>{
-  socket.emit("create-room",async res=>{
-    if(!res?.ok){alert(res?.error||"Service unavailable.");return;}
-    roomId=res.roomId;roomKey=randomBytes(32);role="host";
-    const link=invitationUrl(); $("qr").innerHTML="";
-    await QRCode.toCanvas(link,{width:240,margin:1},(err,canvas)=>{if(!err)$("qr").appendChild(canvas);});
-    $("copy").onclick=()=>navigator.clipboard.writeText(link).then(()=>$("host-status").textContent="Invitation link copied.");
-    show("invite");
+$("generate").onclick = () => {
+  socket.emit("create-room", async res => {
+    if (!res?.ok) {
+      alert(res?.error || "Service unavailable.");
+      return;
+    }
+
+    roomId = res.roomId;
+    roomKey = randomBytes(32);
+    role = "host";
+
+    const link = invitationUrl();
+    $("qr").innerHTML = "";
+
+    if (!window.QRCode || !QRCode.toDataURL) {
+      alert("QR library failed to load. Please refresh the page.");
+      return;
+    }
+
+    try {
+      const dataUrl = await QRCode.toDataURL(link, {
+        width: 240,
+        margin: 1
+      });
+
+      const img = document.createElement("img");
+      img.src = dataUrl;
+      img.alt = "GhostChat invitation QR code";
+      img.width = 240;
+      $("qr").appendChild(img);
+
+      $("copy").onclick = () =>
+        navigator.clipboard.writeText(link)
+          .then(() => $("host-status").textContent = "Invitation link copied.")
+          .catch(() => $("host-status").textContent = "Copy failed. Please copy the link manually.");
+
+      show("invite");
+    } catch (error) {
+      console.error(error);
+      alert("QR generation failed. Please try again.");
+    }
   });
 };
 $("scan").onclick=startScanner;
